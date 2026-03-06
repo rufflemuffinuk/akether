@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Akether – Film Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Helvetica+Neue:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --mid: #5a5a52;
+      --border: #b4b4aa;
+      --serif: 'EB Garamond', Georgia, serif;
+      --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--white); color: var(--black); font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 56px; }
+    .nav-logo { font-family: var(--serif); font-size: 22px; cursor: pointer; color: var(--black); }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+    .nav-links a:hover { color: var(--black); }
+
+    /* VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+    .page-wrap { padding-top: 56px; min-height: 100vh; }
+
+    /* HERO */
+    .hero { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); min-height: calc(100vh - 56px); }
+    .hero-left { padding: 80px 60px; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+    .hero-title { font-family: var(--serif); font-size: clamp(96px, 15vw, 200px); font-weight: 600; line-height: 0.88; letter-spacing: -0.03em; margin-bottom: 28px; }
+    .hero-tagline { font-family: var(--serif); font-size: 19px; color: var(--mid); font-style: italic; margin-bottom: 48px; max-width: 360px; line-height: 1.7; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-right { padding: 80px 60px; display: flex; flex-direction: column; justify-content: space-between; }
+    .hero-right p { font-family: var(--serif); font-size: 17px; line-height: 1.85; color: #444; max-width: 480px; }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 48px; }
+    .stat { background: var(--white); padding: 24px 28px; }
+    .stat-num { font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1; margin-bottom: 6px; }
+    .stat-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); }
+
+    /* BUTTONS */
+    .btn { display: inline-block; padding: 12px 28px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--sans); font-weight: 400; cursor: pointer; border: 1px solid var(--black); background: transparent; color: var(--black); text-decoration: none; transition: background 0.2s, color 0.2s; }
+    .btn:hover, .btn.primary { background: var(--black); color: var(--white); }
+    .btn.primary:hover { background: #333; }
+    .btn.ghost { border-color: var(--border); color: var(--mid); }
+    .btn.ghost:hover { border-color: var(--black); color: var(--black); background: transparent; }
+    .btn-sm { padding: 8px 18px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--black); background: transparent; cursor: pointer; font-family: var(--sans); transition: background 0.2s, color 0.2s; }
+    .btn-sm:hover { background: var(--black); color: var(--white); }
+    .btn-sm.ghost { border-color: var(--border); color: var(--mid); }
+    .btn-sm.ghost:hover { border-color: var(--black); color: var(--black); background: transparent; }
+    .btn-white { padding: 12px 28px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--sans); cursor: pointer; border: 1px solid var(--white); background: transparent; color: var(--white); transition: background 0.2s, color 0.2s; }
+    .btn-white:hover { background: var(--white); color: var(--black); }
+
+    /* SECTION */
+    .section-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); margin-bottom: 36px; }
+
+    /* PRODUCTIONS GRID */
+    .productions-section { padding: 72px 60px; border-bottom: 1px solid var(--border); }
+    .productions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 36px; }
+    .productions-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+    .prod-card { background: var(--white); padding: 28px 24px 24px; display: flex; flex-direction: column; cursor: pointer; transition: background 0.15s; }
+    .prod-card:hover { background: #efefea; }
+    .prod-card.featured { background: var(--black); color: var(--white); }
+    .prod-card.featured:hover { background: #111; }
+    .prod-card.featured .prod-card-label, .prod-card.featured .prod-card-meta, .prod-card.featured .prod-card-logline { color: #999; }
+    .prod-card.featured .prod-card-title { color: var(--white); }
+    .prod-card.featured .prod-card-cta { border-color: #555; color: #ccc; }
+    .prod-card.featured .prod-card-cta:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+    .prod-card.empty { cursor: default; }
+    .prod-card.empty:hover { background: var(--white); }
+    .prod-card-label { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); margin-bottom: 20px; }
+    .prod-card-title { font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.2; margin-bottom: 8px; }
+    .prod-card-meta { font-size: 11px; color: var(--mid); margin-bottom: 12px; }
+    .prod-card-logline { font-family: var(--serif); font-style: italic; font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 20px; flex: 1; }
+    .prod-card-empty-text { font-family: var(--serif); font-style: italic; color: var(--border); font-size: 15px; flex: 1; margin-bottom: 20px; }
+    .prod-card-cta { display: inline-block; padding: 8px 16px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); color: var(--mid); background: transparent; cursor: pointer; font-family: var(--sans); transition: all 0.2s; align-self: flex-start; margin-top: auto; }
+    .prod-card-cta:hover { border-color: var(--black); color: var(--black); }
+
+    /* HOW IT WORKS */
+    .how-section { padding: 72px 60px; border-bottom: 1px solid var(--border); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 36px; }
+    .step { background: var(--white); padding: 32px 28px; }
+    .step-num { font-family: var(--serif); font-size: 44px; color: var(--border); line-height: 1; margin-bottom: 16px; }
+    .step h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 10px; }
+    .step p { font-size: 13px; color: var(--mid); line-height: 1.65; }
+
+    /* ABOUT */
+    .about-section { padding: 72px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; border-bottom: 1px solid var(--border); }
+    .about-section p { font-family: var(--serif); font-size: 16px; line-height: 1.85; color: #555; margin-bottom: 14px; }
+
+    /* PRODUCTION DETAIL */
+    .prod-detail-header { padding: 56px 60px 40px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+    .back-link { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); cursor: pointer; margin-bottom: 20px; display: block; }
+    .back-link:hover { color: var(--black); }
+    .prod-detail-header h2 { font-family: var(--serif); font-size: 52px; font-weight: 400; line-height: 1.05; }
+    .prod-detail-header p { font-family: var(--serif); font-style: italic; color: var(--mid); font-size: 17px; margin-top: 10px; }
+    .prod-detail-dates { display: flex; flex-direction: column; gap: 12px; text-align: right; }
+    .date-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); }
+    .date-val { font-family: var(--serif); font-size: 17px; }
+    .prod-detail-body { display: grid; grid-template-columns: 2fr 1fr; border-bottom: 1px solid var(--border); }
+    .prod-detail-main { padding: 48px 60px; border-right: 1px solid var(--border); }
+    .prod-detail-main p { font-family: var(--serif); font-size: 17px; line-height: 1.85; color: #444; margin-bottom: 16px; }
+    .prod-detail-sidebar { padding: 48px 40px; }
+    .detail-block { margin-bottom: 28px; }
+    .detail-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); margin-bottom: 6px; }
+    .detail-val { font-family: var(--serif); font-size: 16px; }
+    .roles-needed { padding: 48px 60px; border-bottom: 1px solid var(--border); }
+    .roles-needed h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; margin-bottom: 24px; }
+    .role-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .role-tag { padding: 6px 14px; border: 1px solid var(--black); font-size: 11px; letter-spacing: 0.08em; color: var(--black); }
+    .join-cta-bar { padding: 40px 60px; background: var(--black); color: var(--white); display: flex; align-items: center; justify-content: space-between; }
+    .join-cta-bar h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; }
+    .join-cta-bar p { font-size: 13px; color: #999; margin-top: 4px; }
+
+    /* FORMS */
+    .form-page { padding-top: 56px; min-height: 100vh; }
+    .form-header { padding: 56px 60px 40px; border-bottom: 1px solid var(--border); }
+    .form-header h2 { font-family: var(--serif); font-size: 48px; font-weight: 400; }
+    .form-header p { font-family: var(--serif); font-style: italic; color: var(--mid); font-size: 17px; margin-top: 8px; }
+
+    .form-progress { display: flex; border-bottom: 1px solid var(--border); }
+    .form-progress-step { flex: 1; padding: 14px 20px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); border-right: 1px solid var(--border); position: relative; }
+    .form-progress-step:last-child { border-right: none; }
+    .form-progress-step.active { color: var(--black); }
+    .form-progress-step.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--black); }
+    .step-num-badge { display: inline-block; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; text-align: center; line-height: 16px; font-size: 9px; margin-right: 8px; }
+
+    .form-step-panel { display: none; padding: 52px 60px; max-width: 860px; }
+    .form-step-panel.active { display: block; }
+
+    .form-section { margin-bottom: 44px; }
+    .form-section-title { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); margin-bottom: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 24px; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .form-field { display: flex; flex-direction: column; }
+    label { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="date"], input[type="password"], textarea, select { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 10px 0; font-family: var(--sans); font-weight: 300; font-size: 15px; color: var(--black); outline: none; transition: border-color 0.2s; -webkit-appearance: none; appearance: none; border-radius: 0; }
+    input:focus, textarea:focus, select:focus { border-color: var(--black); }
+    textarea { resize: vertical; min-height: 100px; }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a82'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0 center; padding-right: 20px; }
+
+    .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .checkbox-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); cursor: pointer; transition: border-color 0.2s; flex-wrap: wrap; }
+    .check-item:hover { border-color: var(--black); }
+    .check-item input[type="checkbox"] { width: auto; border: none; border-bottom: none; flex-shrink: 0; margin-top: 2px; cursor: pointer; accent-color: var(--black); }
+    .check-item-text { font-size: 13px; flex: 1; }
+    .check-item-sub { font-size: 11px; color: var(--mid); display: block; margin-top: 2px; }
+    .role-skill-row { display: none; width: 100%; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); align-items: center; gap: 8px; }
+    .check-item.role-selected .role-skill-row { display: flex; }
+    .role-skill-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); white-space: nowrap; flex-shrink: 0; }
+    .role-skill-select { font-size: 11px; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--black); padding: 2px 18px 2px 0; cursor: pointer; font-family: var(--sans); font-weight: 300; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a8a82'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0 center; flex: 1; outline: none; }
+
+    .exp-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--mid); letter-spacing: 0.08em; margin-bottom: 8px; text-transform: uppercase; }
+    input[type="range"] { width: 100%; border: none; border-bottom: none; padding: 0; accent-color: var(--black); height: 2px; }
+
+    .tc-box { border: 1px solid var(--border); padding: 24px 28px; margin-bottom: 20px; font-family: var(--serif); font-size: 15px; line-height: 1.75; color: #555; max-height: 200px; overflow-y: auto; }
+    .tc-agree { display: flex; align-items: center; gap: 12px; cursor: pointer; margin-top: 8px; }
+    .tc-agree input { width: auto; border: none; border-bottom: none; accent-color: var(--black); }
+    .tc-agree span { font-size: 13px; }
+
+    .form-nav-row { display: flex; gap: 16px; align-items: center; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border); }
+
+    .success-panel { display: none; padding: 80px 60px; text-align: center; }
+    .success-panel h3 { font-family: var(--serif); font-size: 36px; font-weight: 400; margin-bottom: 16px; }
+    .success-panel p { font-family: var(--serif); font-style: italic; color: var(--mid); font-size: 18px; }
+
+    .notice { padding: 14px 18px; border: 1px solid var(--border); font-size: 13px; color: var(--mid); margin-bottom: 28px; font-family: var(--serif); font-style: italic; }
+    .notice.info { border-color: var(--black); color: var(--black); font-style: normal; font-size: 12px; letter-spacing: 0.02em; }
+
+    /* ADMIN */
+    .admin-login-wrap { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 56px); }
+    .admin-login-box { width: 360px; padding: 48px; border: 1px solid var(--border); }
+    .admin-login-box h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; margin-bottom: 32px; }
+    .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+    .admin-sidebar { border-right: 1px solid var(--border); padding: 32px 0; }
+    .admin-sidebar-logo { padding: 0 28px 28px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .admin-sidebar-logo div:first-child { font-family: var(--serif); font-size: 18px; }
+    .admin-sidebar-logo div:last-child { font-size: 10px; color: var(--mid); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 3px; }
+    .admin-nav-link { display: block; padding: 11px 28px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); text-decoration: none; transition: color 0.2s; cursor: pointer; border-left: 2px solid transparent; }
+    .admin-nav-link:hover { color: var(--black); }
+    .admin-nav-link.active { color: var(--black); border-left-color: var(--black); padding-left: 26px; }
+    .admin-main { padding: 40px 52px; }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+    .admin-section > h3 { font-family: var(--serif); font-size: 30px; font-weight: 400; margin-bottom: 28px; }
+    .admin-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+    .admin-tab { padding: 10px 20px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .admin-tab.active { color: var(--black); border-bottom-color: var(--black); }
+    .admin-tab-panel { display: none; }
+    .admin-tab-panel.active { display: block; }
+    .submission-card { border: 1px solid var(--border); padding: 22px 26px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+    .submission-card h4 { font-family: var(--serif); font-size: 20px; font-weight: 400; margin-bottom: 4px; }
+    .submission-meta { font-size: 11px; color: var(--mid); margin-bottom: 6px; }
+    .card-actions { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
+    .crew-tag { display: inline-block; padding: 3px 10px; border: 1px solid var(--border); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mid); margin: 3px 3px 3px 0; }
+
+    /* EQUIPMENT WITH DETAIL */
+    .equip-item { border: 1px solid var(--border); margin-bottom: 8px; transition: border-color 0.2s; }
+    .equip-item-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+    .equip-item-header input[type="checkbox"] { width: auto; border: none; border-bottom: none; flex-shrink: 0; cursor: pointer; accent-color: var(--black); }
+    .equip-item-label { font-size: 13px; flex: 1; }
+    .equip-item-toggle { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); cursor: pointer; white-space: nowrap; }
+    .equip-item-detail { display: none; padding: 0 14px 14px 38px; }
+    .equip-item-detail textarea { border: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 12px; font-size: 13px; min-height: 60px; color: var(--mid); }
+    .equip-item-detail textarea:focus { border-color: var(--black); }
+    .equip-item.checked { border-color: var(--black); }
+    .equip-freetext { margin-top: 16px; padding: 16px; border: 1px dashed var(--border); }
+    .equip-freetext-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; display: block; }
+    .equip-freetext textarea { border-bottom: 1px solid var(--border); font-size: 14px; min-height: 100px; font-family: var(--serif); font-style: italic; }
+
+    /* TIMELINE */
+    .timeline { padding: 0 60px; }
+    .timeline-item { display: grid; grid-template-columns: 180px 1px 1fr; gap: 0; position: relative; }
+    .timeline-item:last-child .timeline-line { background: linear-gradient(to bottom, var(--border) 24px, transparent 24px); }
+    .timeline-date-col { padding: 32px 32px 32px 0; text-align: right; }
+    .timeline-quarter { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+    .timeline-shoot { font-family: var(--serif); font-size: 14px; color: var(--mid); font-style: italic; }
+    .timeline-line { background: var(--border); position: relative; }
+    .timeline-dot { width: 9px; height: 9px; border: 1px solid var(--black); background: var(--white); border-radius: 50%; position: absolute; top: 38px; left: -4px; }
+    .timeline-item.featured .timeline-dot { background: var(--black); }
+    .timeline-item.empty .timeline-dot { border-color: var(--border); }
+    .timeline-content { padding: 28px 0 28px 40px; border-bottom: 1px solid var(--border); }
+    .timeline-item:last-child .timeline-content { border-bottom: none; }
+    .timeline-status { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; }
+    .timeline-item.featured .timeline-status { color: var(--black); font-weight: 500; }
+    .timeline-title { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.1; margin-bottom: 6px; cursor: pointer; }
+    .timeline-title:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .timeline-item.empty .timeline-title { color: var(--border); cursor: default; }
+    .timeline-item.empty .timeline-title:hover { text-decoration: none; }
+    .timeline-byline { font-size: 12px; color: var(--mid); margin-bottom: 12px; }
+    .timeline-logline { font-family: var(--serif); font-style: italic; font-size: 15px; color: #666; line-height: 1.65; max-width: 560px; margin-bottom: 16px; }
+    .timeline-empty-text { font-family: var(--serif); font-style: italic; color: var(--border); font-size: 15px; max-width: 400px; margin-bottom: 16px; }
+    .timeline-cta { display: inline-block; padding: 7px 16px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); color: var(--mid); background: transparent; cursor: pointer; font-family: var(--sans); transition: all 0.2s; }
+    .timeline-cta:hover { border-color: var(--black); color: var(--black); }
+    .timeline-item.featured .timeline-cta { border-color: var(--black); color: var(--black); }
+    .timeline-item.featured .timeline-cta:hover { background: var(--black); color: var(--white); }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 36px 60px; display: flex; justify-content: space-between; align-items: center; }
+    footer .logo { font-family: var(--serif); font-size: 18px; }
+    footer p { font-size: 12px; color: var(--mid); }
+    footer a { color: var(--mid); text-decoration: none; }
+    footer a:hover { color: var(--black); }
+
+    /* FORMAT PICKER */
+    .sub-format-intro { padding: 36px 60px 0; }
+    .sub-format-intro .notice { margin-bottom: 0; }
+    .sub-format-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 60px 40px; border-bottom: 1px solid var(--border); }
+    .sub-format-card { border: 1px solid var(--border); padding: 24px 18px 18px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; position: relative; background: var(--white); }
+    .sub-format-card:hover { border-color: var(--black); }
+    .sub-format-card.selected { border-color: var(--black); box-shadow: 0 0 0 1px var(--black); }
+    .sub-format-paper { width: 34px; height: 44px; border: 1px solid var(--border); margin-bottom: 14px; position: relative; background: #fff; flex-shrink: 0; }
+    .sub-format-paper::before { content: ''; position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 9px 9px 0; border-color: var(--white) var(--border) var(--border) var(--white); }
+    .sub-format-paper-lines { padding: 14px 5px 5px 5px; }
+    .sub-format-paper-line { height: 1px; background: var(--border); margin-bottom: 3px; }
+    .sub-format-paper-line:last-child { width: 55%; }
+    .sub-format-card.selected .sub-format-paper { border-color: var(--black); }
+    .sub-format-card.selected .sub-format-paper::before { border-color: var(--white) var(--black) var(--black) var(--white); }
+    .sub-format-card.selected .sub-format-paper-line { background: var(--black); }
+    .sub-format-name { font-family: var(--serif); font-size: 17px; font-weight: 400; margin-bottom: 6px; line-height: 1.2; }
+    .sub-format-desc { font-size: 12px; color: var(--mid); line-height: 1.55; flex: 1; }
+    .sub-format-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+    .sub-info-wrap { position: relative; }
+    .sub-info-btn { background: none; border: 1px solid var(--border); border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer; color: var(--mid); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; transition: border-color 0.2s, color 0.2s; padding: 0; }
+    .sub-info-btn:hover { border-color: var(--black); color: var(--black); }
+    .sub-info-tooltip { display: none; position: absolute; bottom: calc(100% + 8px); right: 0; background: var(--black); color: var(--white); font-size: 12px; line-height: 1.6; padding: 14px 16px; width: 220px; z-index: 10; font-family: var(--serif); }
+    .sub-info-wrap:hover .sub-info-tooltip { display: block; }
+
+    /* PRODUCTION VISUAL */
+    .prod-visual-banner { width: 100%; height: 300px; background: #e4e4dc; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .prod-visual-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-visual-placeholder { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; }
+      .nav-links { gap: 14px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { border-right: none; border-bottom: 1px solid var(--border); padding: 52px 24px; }
+      .hero-right { padding: 48px 24px; }
+      .productions-grid { grid-template-columns: 1fr 1fr; }
+      .productions-grid.two-col { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .about-section { grid-template-columns: 1fr; gap: 0; }
+      .about-section > div:first-child { padding-bottom: 40px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+      .productions-section, .how-section, .about-section { padding: 48px 24px; }
+      .form-header { padding: 40px 24px 32px; }
+      .form-step-panel { padding: 36px 24px; }
+      .form-row { grid-template-columns: 1fr; gap: 20px; }
+      .form-row.three { grid-template-columns: 1fr; }
+      .checkbox-grid.three { grid-template-columns: 1fr 1fr; }
+      .timeline { padding: 0 24px; }
+      .timeline-item { grid-template-columns: 80px 1px 1fr; }
+      .timeline-date-col { padding: 24px 16px 24px 0; }
+      .timeline-quarter { font-size: 9px; }
+      .timeline-shoot { font-size: 12px; }
+      .timeline-content { padding: 20px 0 20px 24px; }
+      .timeline-title { font-size: 22px; }
+      .prod-detail-header { padding: 40px 24px; grid-template-columns: 1fr; }
+      .prod-detail-body { grid-template-columns: 1fr; }
+      .prod-detail-main { padding: 36px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+      .prod-detail-sidebar { padding: 36px 24px; }
+      .roles-needed, .join-cta-bar { padding: 36px 24px; }
+      .join-cta-bar { flex-direction: column; gap: 20px; align-items: flex-start; }
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-sidebar { display: none; }
+      .admin-main { padding: 28px 20px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 28px 24px; }
+      .sub-format-grid { grid-template-columns: 1fr 1fr; padding: 20px 24px 32px; }
+      .sub-format-intro { padding: 24px 24px 0; }
+      .prod-visual-banner { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showView('home')">Akether</div>
+  <div class="nav-links">
+    <a onclick="showView('home')">About</a>
+    <a onclick="showView('productions')">Productions</a>
+    <a onclick="showView('submit')">Submit</a>
+    <a onclick="showView('crew-pool')">Join the Crew Pool</a>
+    <a onclick="showView('admin')">Admin</a>
+  </div>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div id="home" class="view active">
+  <div class="page-wrap">
+    <section class="hero">
+      <div class="hero-left">
+        <h1 class="hero-title">Akether</h1>
+        <p class="hero-tagline">A club for people who want to make films together across the South West.</p>
+        <div class="btn-row">
+          <button class="btn primary" onclick="showView('submit')">Submit an idea</button>
+          <button class="btn" onclick="showView('crew-pool')">Join the Crew Pool</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div>
+          <p>Many of us, spread out across a wide geographic area, can feel isolated — with ideas of stories we want to shape and make into films. Making films takes teamwork. Akether is a simple way to get together and make collective work.</p>
+          <p style="margin-top:18px">We select one idea each quarter for a production day or weekend. We host a pre-production session, bring together a team, and plan for production.</p>
+          <p style="margin-top:18px">If we receive lots of ideas for smaller creative briefs, we may float additional 1 day exploration days for shooting on the day only.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">Quarterly</div><div class="stat-label">Production Cycle</div></div>
+          <div class="stat"><div class="stat-num">Submit</div><div class="stat-label">Ideas</div></div>
+          <div class="stat"><div class="stat-num">SW</div><div class="stat-label">South West Focus</div></div>
+          <div class="stat"><div class="stat-num">Open</div><div class="stat-label">Rolling Submissions</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="productions-section" style="padding-bottom:0">
+      <div class="section-label" style="padding:0 0 0 0">Productions — 2025–26</div>
+    </section>
+    <div class="timeline" style="padding-top:8px; padding-bottom:72px; border-bottom:1px solid var(--border)">
+
+      <div class="timeline-item featured">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q2 2025</div>
+          <div class="timeline-shoot">5 July 2025</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">● Crew Open — Next Production</div>
+          <div class="timeline-title" onclick="showProductionDetail('salt')">Salt</div>
+          <div class="timeline-byline">Marcus Webb · Scene · ~3 min · Bristol / Cornwall</div>
+          <div class="timeline-logline">Two estranged brothers share a meal on the Cornish coast. Something is being said without words.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('salt')">View &amp; Apply →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q3 2025</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">In Planning</div>
+          <div class="timeline-title" onclick="showProductionDetail('ferry')">The Last Ferry</div>
+          <div class="timeline-byline">Eliza Thorn · Micro Short · ~2 min · Plymouth</div>
+          <div class="timeline-logline">A woman waits for the last ferry. It never comes.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('ferry')">More Info →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q4 2025</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">In Development</div>
+          <div class="timeline-title" onclick="showProductionDetail('fenland')">Fenland</div>
+          <div class="timeline-byline">Ruth Hadley · Creative Brief · ~4 min · Somerset Levels</div>
+          <div class="timeline-logline">A visual exploration of the Somerset Levels in winter. Stillness as landscape.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('fenland')">More Info →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item empty">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q1 2026</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">Not Yet Selected</div>
+          <div class="timeline-title">Open Call</div>
+          <div class="timeline-empty-text">Idea selection for Q1 2026 opens in November 2025. Submit your idea now to be considered.</div>
+          <button class="timeline-cta" onclick="showView('submit')">Submit an Idea →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <section class="how-section">
+      <div class="section-label">How Akether Works</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><h3>Submit</h3><p>Writers and directors submit a micro short script, scene, or creative brief on a rolling basis.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Select</h3><p>The team selects one submission each quarter for a production weekend across the South West.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Assemble</h3><p>A crew is assembled through active call-outs and our network, matching roles to each production's needs.</p></div>
+        <div class="step"><div class="step-num">04</div><h3>Make</h3><p>We shoot the film. Everyone gets a credit for the role they do. We make more films together.</p></div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <div>
+        <div class="section-label">Why This Might Be For You</div>
+        <p>You want to explore your creative practice beyond the constraints of professional work.</p>
+        <p>You want to build work for your showreel — every participant can show the work made, pending any festival agreements.</p>
+        <p>You simply want to get an idea made with other great people. You want the chance to get those special lenses out.</p>
+      </div>
+      <div>
+        <div class="section-label">What Akether Is Not</div>
+        <p>A training programme, although we champion learning and seek to build crews who have a mix of experience.</p>
+        <p>A heavy commitment — but if you commit to a shoot day, we ask that you honour it.</p>
+        <p>A cheap way to make your film exactly how you imagined it — Akether is a space for collective creative exploration.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="logo">Akether</div>
+      <p>A club for people who want to make films together across the South West.</p>
+      <p><a href="/cdn-cgi/l/email-protection#264e434a4a4966474d43524e435408454908534d"><span class="__cf_email__" data-cfemail="afc7cac3c3c0efcec4cadbc7cadd81ccc081dac4">[email&#160;protected]</span></a></p>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══ PRODUCTIONS LIST ═══ -->
+<div id="productions" class="view">
+  <div class="page-wrap">
+    <div class="form-header">
+      <span class="back-link" onclick="showView('home')">← Back</span>
+      <h2>Productions</h2>
+      <p>Upcoming and in-development films for 2025–26.</p>
+    </div>
+    <div class="timeline" style="padding-top:16px; padding-bottom:72px">
+
+      <div class="timeline-item featured">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q2 2025</div>
+          <div class="timeline-shoot">5 July 2025</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">● Crew Open — Next Production</div>
+          <div class="timeline-title" onclick="showProductionDetail('salt')">Salt</div>
+          <div class="timeline-byline">Marcus Webb · Scene · ~3 min · Bristol / Cornwall</div>
+          <div class="timeline-logline">Two estranged brothers share a meal on the Cornish coast. Something is being said without words.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('salt')">View &amp; Apply →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q3 2025</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">In Planning</div>
+          <div class="timeline-title" onclick="showProductionDetail('ferry')">The Last Ferry</div>
+          <div class="timeline-byline">Eliza Thorn · Micro Short · ~2 min · Plymouth</div>
+          <div class="timeline-logline">A woman waits for the last ferry. It never comes.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('ferry')">More Info →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q4 2025</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">In Development</div>
+          <div class="timeline-title" onclick="showProductionDetail('fenland')">Fenland</div>
+          <div class="timeline-byline">Ruth Hadley · Creative Brief · ~4 min · Somerset Levels</div>
+          <div class="timeline-logline">A visual exploration of the Somerset Levels in winter. Stillness as landscape.</div>
+          <button class="timeline-cta" onclick="showProductionDetail('fenland')">More Info →</button>
+        </div>
+      </div>
+
+      <div class="timeline-item empty">
+        <div class="timeline-date-col">
+          <div class="timeline-quarter">Q1 2026</div>
+          <div class="timeline-shoot">TBC</div>
+        </div>
+        <div class="timeline-line"><div class="timeline-dot"></div></div>
+        <div class="timeline-content">
+          <div class="timeline-status">Not Yet Selected</div>
+          <div class="timeline-title">Open Call</div>
+          <div class="timeline-empty-text">Idea selection for Q1 2026 opens in November 2025. Submit your idea now to be considered.</div>
+          <button class="timeline-cta" onclick="showView('submit')">Submit an Idea →</button>
+        </div>
+      </div>
+
+    </div>
+    <footer>
+      <div class="logo">Akether</div>
+      <p>A club for people who want to make films together across the South West.</p>
+      <p><a href="/cdn-cgi/l/email-protection#78101d1414173819131d0c101d0a561b17560d13"><span class="__cf_email__" data-cfemail="68000d0404072809030d1c000d1a460b07461d03">[email&#160;protected]</span></a></p>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══ PRODUCTION DETAIL ═══ -->
+<div id="production-detail" class="view">
+  <div class="page-wrap">
+    <div class="prod-detail-header">
+      <div>
+        <span class="back-link" onclick="showView('productions')">← All Productions</span>
+        <h2 id="pd-title"></h2>
+        <p id="pd-logline"></p>
+        <a href="#pd-apply-cta" onclick="document.getElementById('pd-apply-cta').scrollIntoView({behavior:'smooth'});return false;" style="display:inline-block;margin-top:16px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:2px;">Want to be part of this production? ↓</a>
+      </div>
+      <div class="prod-detail-dates">
+        <div class="date-label">Pre-Production</div>
+        <div class="date-val" id="pd-preprod"></div>
+        <div class="date-label" style="margin-top:12px">Shoot Date</div>
+        <div class="date-val" id="pd-shoot"></div>
+      </div>
+    </div>
+    <div class="prod-visual-banner" id="pd-visual-banner">
+      <span class="prod-visual-placeholder">Visual coming soon</span>
+    </div>
+    <div class="prod-detail-body">
+      <div class="prod-detail-main">
+        <p id="pd-description"></p>
+        <p id="pd-notes"></p>
+      </div>
+      <div class="prod-detail-sidebar">
+        <div class="detail-block"><div class="detail-label">Written by</div><div class="detail-val" id="pd-writer"></div></div>
+        <div class="detail-block" id="pd-director-block"><div class="detail-label">Director</div><div class="detail-val" id="pd-director"></div></div>
+        <div class="detail-block" id="pd-producer-block"><div class="detail-label">Producer</div><div class="detail-val" id="pd-producer"></div></div>
+        <div class="detail-block" id="pd-dop-block"><div class="detail-label">DOP</div><div class="detail-val" id="pd-dop"></div></div>
+        <div class="detail-block"><div class="detail-label">Format</div><div class="detail-val" id="pd-format"></div></div>
+        <div class="detail-block"><div class="detail-label">Screen Time</div><div class="detail-val" id="pd-length"></div></div>
+        <div class="detail-block"><div class="detail-label">Area</div><div class="detail-val" id="pd-area"></div></div>
+        <div class="detail-block"><div class="detail-label">Status</div><div class="detail-val" id="pd-status"></div></div>
+      </div>
+    </div>
+    <div class="roles-needed">
+      <h3>Roles Needed</h3>
+      <div class="role-tags" id="pd-roles"></div>
+      <p style="font-size:13px;color:var(--mid)">All listed roles are open to apply for.</p>
+    </div>
+    <div class="join-cta-bar" id="pd-apply-cta">
+      <div>
+        <h3>Want to be part of this production?</h3>
+        <p>Apply for a role on <span id="pd-cta-title"></span>. Roles are filled based on experience, fit, and balance across the team.</p>
+      </div>
+      <button class="btn-white" onclick="showView('join-production')">Apply for This Production →</button>
+    </div>
+    <footer style="background:var(--white)">
+      <div class="logo">Akether</div>
+      <p>A club for people who want to make films together across the South West.</p>
+      <p><a href="/cdn-cgi/l/email-protection#b5ddd0d9d9daf5d4ded0c1ddd0c79bd6da9bc0de"><span class="__cf_email__" data-cfemail="91f9f4fdfdfed1f0faf4e5f9f4e3bff2febfe4fa">[email&#160;protected]</span></a></p>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══ SUBMIT AN IDEA ═══ -->
+<div id="submit" class="view">
+  <div class="form-page">
+    <div class="form-header">
+      <span class="back-link" onclick="showView('home')">← Back</span>
+      <h2>Submit an Idea</h2>
+      <p>Micro scripts, scenes, short scripts, and creative briefs — rolling submissions, reviewed quarterly.</p>
+    </div>
+
+    <div class="sub-format-intro">
+      <div class="notice">Please consider submitting an idea that is achievable to make — limiting locations helps. If you have an imaginative script heavy on production design and location, perhaps submit a scene to explore your story and visuals first.</div>
+    </div>
+    <div class="sub-format-grid">
+
+      <div class="sub-format-card selected" onclick="selectFormat(this)" data-format="Micro Script">
+        <div class="sub-format-paper"><div class="sub-format-paper-lines"><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div></div></div>
+        <div class="sub-format-name">Micro Script</div>
+        <div class="sub-format-desc">A short script under 3 minutes.</div>
+        <div class="sub-format-footer"><div class="sub-info-wrap"><button class="sub-info-btn" onclick="event.stopPropagation()">i</button><div class="sub-info-tooltip">A complete short script with dialogue and action, intended to be shot in under 3 minutes of screen time. Think tight — one idea, one moment.</div></div></div>
+      </div>
+
+      <div class="sub-format-card" onclick="selectFormat(this)" data-format="Scene">
+        <div class="sub-format-paper"><div class="sub-format-paper-lines"><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div></div></div>
+        <div class="sub-format-name">Scene</div>
+        <div class="sub-format-desc">1 scene from your script.</div>
+        <div class="sub-format-footer"><div class="sub-info-wrap"><button class="sub-info-btn" onclick="event.stopPropagation()">i</button><div class="sub-info-tooltip">A single scene extracted from a larger script — a way to explore your story world and visual language with a small crew before committing to a full production.</div></div></div>
+      </div>
+
+      <div class="sub-format-card" onclick="selectFormat(this)" data-format="Short Script">
+        <div class="sub-format-paper"><div class="sub-format-paper-lines"><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div></div></div>
+        <div class="sub-format-name">Short Script</div>
+        <div class="sub-format-desc">Ideally under 10 minutes with limited locations.</div>
+        <div class="sub-format-footer"><div class="sub-info-wrap"><button class="sub-info-btn" onclick="event.stopPropagation()">i</button><div class="sub-info-tooltip">A short film script ideally under 10 minutes, with a small number of locations. Achievable in a production day or weekend with a focused crew.</div></div></div>
+      </div>
+
+      <div class="sub-format-card" onclick="selectFormat(this)" data-format="Creative Brief">
+        <div class="sub-format-paper"><div class="sub-format-paper-lines"><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div><div class="sub-format-paper-line"></div></div></div>
+        <div class="sub-format-name">Creative Brief</div>
+        <div class="sub-format-desc">An idea to explore — a theme, a location, a technology, even a colour.</div>
+        <div class="sub-format-footer"><div class="sub-info-wrap"><button class="sub-info-btn" onclick="event.stopPropagation()">i</button><div class="sub-info-tooltip">You don't need a script. Imagine you had talented people in a room together to explore — what could this be? A specific location you have access to, a new camera technique, a visual experiment. These can be on-the-day explorations.</div></div></div>
+      </div>
+
+    </div>
+
+    <div class="form-progress">
+      <div class="form-progress-step active" id="sub-prog-1"><span class="step-num-badge">1</span>Your Details</div>
+      <div class="form-progress-step" id="sub-prog-2"><span class="step-num-badge">2</span>Your Idea</div>
+      <div class="form-progress-step" id="sub-prog-3"><span class="step-num-badge">3</span>Terms &amp; Submit</div>
+    </div>
+
+    <div id="sub-step-1" class="form-step-panel active">
+      <div class="notice">Tell us a bit about yourself and the role you'd like to play on this film.</div>
+      <div class="form-section">
+        <div class="form-section-title">Contact Details</div>
+        <div class="form-row">
+          <div class="form-field"><label>First Name *</label><input type="text" placeholder="Jane"/></div>
+          <div class="form-field"><label>Last Name *</label><input type="text" placeholder="Doe"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Email *</label><input type="email" placeholder="jane@example.com"/></div>
+          <div class="form-field"><label>Phone</label><input type="tel" placeholder="+44 7700 000000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Instagram / Website</label><input type="url" placeholder="https://"/></div>
+          <div class="form-field"><label>Based In</label><input type="text" placeholder="Bristol, Devon, Cornwall…"/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Your Role on This Film</div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Role you want to play *</label>
+            <select>
+              <option value="">Select your role…</option>
+              <optgroup label="Pre-Production">
+                <option>Director</option>
+                <option>Producer</option>
+                <option>Screenwriter</option>
+                <option>Casting Director</option>
+                <option>Production Designer</option>
+                <option>Location Scout</option>
+                <option>1st AD</option>
+              </optgroup>
+              <optgroup label="Principal Photography">
+                <option>DP / Cinematographer</option>
+                <option>Camera Operator</option>
+                <option>Gaffer</option>
+                <option>Sound Recordist</option>
+                <option>Script Supervisor</option>
+                <option>Art Director</option>
+                <option>Costume / Wardrobe</option>
+              </optgroup>
+              <optgroup label="Post-Production">
+                <option>Editor</option>
+                <option>Colorist</option>
+                <option>Sound Designer</option>
+                <option>Music Composer</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Your experience in this role</label>
+            <div style="padding:18px 0 12px">
+              <div class="exp-labels"><span>Emerging</span><span>Some Credits</span><span>Professional</span></div>
+              <input type="range" min="1" max="5" value="2"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Previous Roles &amp; Experience</div>
+        <div class="form-row full">
+          <div class="form-field">
+            <div class="checkbox-grid three" style="margin-top:4px">
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Director<span class="check-item-sub">Pre-production</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Producer<span class="check-item-sub">Pre-production</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Screenwriter<span class="check-item-sub">Pre-production</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">DP / Cinematographer<span class="check-item-sub">Photography</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Camera Operator<span class="check-item-sub">Photography</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Sound Recordist<span class="check-item-sub">Photography</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Editor<span class="check-item-sub">Post-production</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Colorist<span class="check-item-sub">Post-production</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+              <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Actor<span class="check-item-sub">Performance</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn primary" onclick="goToStep('sub', 2)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="sub-step-2" class="form-step-panel">
+      <div class="form-section">
+        <div class="form-section-title">Your Idea</div>
+        <div class="form-row full"><div class="form-field"><label>Title *</label><input type="text" placeholder="Working title"/></div></div>
+        <div class="form-row">
+          <div class="form-field"><label>Format *</label><select><option value="" disabled selected>Select format</option><option>Micro Script</option><option>Scene</option><option>Short Script</option><option>Creative Brief</option></select></div>
+          <div class="form-field"><label>Approx. Screen Time</label><select><option value="" disabled selected>Estimated length</option><option>Under 2 minutes</option><option>2–5 minutes</option><option>5–10 minutes</option><option>10–15 minutes</option></select></div>
+        </div>
+        <div class="form-row full"><div class="form-field"><label>Logline *</label><textarea placeholder="One or two sentences — what it's about and why it matters."></textarea></div></div>
+        <div class="form-row full"><div class="form-field"><label>Script or Brief *</label><textarea style="min-height:180px" placeholder="Paste your full script, scene, or creative brief here."></textarea></div></div>
+        <div class="form-row full"><div class="form-field"><label>Pitch Deck / Treatment Link</label><input type="url" placeholder="Google Drive, Dropbox, WeTransfer…"/></div></div>
+        <div class="form-row full"><div class="form-field"><label>Anything Else</label><textarea placeholder="Creative intentions, constraints, or things we should know."></textarea></div></div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('sub', 1)">← Back</button>
+        <button class="btn primary" onclick="goToStep('sub', 2, true)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="sub-step-3" class="form-step-panel">
+      <div class="form-section">
+        <div class="form-section-title">Commitment &amp; Terms</div>
+        <div class="tc-box">
+          <strong style="font-family:var(--sans);font-size:10px;letter-spacing:0.12em;text-transform:uppercase">Akether Submission Agreement</strong><br/><br/>
+          By submitting, you agree that:<br/><br/>
+          1. <strong>Credit.</strong> If your script is selected and produced, all participants will receive a credited role for the work they do on the day, as agreed prior to the shoot.<br/><br/>
+          2. <strong>Sharing.</strong> You agree that Akether may share the completed film on the Akether website. If a festival run is considered, we will discuss terms and may request a short cut for the Akether showreel.<br/><br/>
+          3. <strong>Collaboration.</strong> Akether productions are collective — creative work may be shaped by the full team beyond your original vision. We ask for openness and respect from all involved.<br/><br/>
+          4. <strong>Data.</strong> Your contact details will be stored securely and used only in connection with Akether productions.<br/><br/>
+          5. <strong>Commitment.</strong> If selected and you agree to participate, we ask that you honour your commitment to the shoot day and pre-production sessions.
+        </div>
+        <label class="tc-agree"><input type="checkbox" id="sub-tc"/><span>I have read and agree to the Akether Submission Agreement *</span></label>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('sub', 2)">← Back</button>
+        <button class="btn primary" onclick="submitForm('sub')">Submit Idea</button>
+      </div>
+    </div>
+    <div class="success-panel" id="sub-success">
+      <h3>Thank you.</h3>
+      <p>Your submission has been received. We'll be in touch if it's selected for the next production cycle.</p>
+      <div style="margin-top:32px"><button class="btn" onclick="showView('home')">Back to Home</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JOIN THIS PRODUCTION ═══ -->
+<div id="join-production" class="view">
+  <div class="form-page">
+    <div class="form-header">
+      <span class="back-link" onclick="showView('production-detail')">← Back to Production</span>
+      <h2>Join This Production</h2>
+      <p id="join-prod-sub">Apply to crew on a specific Akether production.</p>
+    </div>
+    <div class="form-progress">
+      <div class="form-progress-step active" id="jp-prog-1"><span class="step-num-badge">1</span>Your Details</div>
+      <div class="form-progress-step" id="jp-prog-2"><span class="step-num-badge">2</span>Role &amp; Equipment</div>
+      <div class="form-progress-step" id="jp-prog-3"><span class="step-num-badge">3</span>Commit &amp; Apply</div>
+    </div>
+
+    <div id="jp-step-1" class="form-step-panel active">
+      <div class="notice">You're applying for a specific production. If selected, you'll be contacted by the producer ahead of the pre-production session.</div>
+      <div class="form-section">
+        <div class="form-section-title">Your Details</div>
+        <div class="form-row">
+          <div class="form-field"><label>First Name *</label><input type="text" placeholder="Sam"/></div>
+          <div class="form-field"><label>Last Name *</label><input type="text" placeholder="Smith"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Email *</label><input type="email" placeholder="sam@example.com"/></div>
+          <div class="form-field"><label>Phone</label><input type="tel" placeholder="+44 7700 000000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Instagram Handle</label><input type="text" placeholder="@"/></div>
+          <div class="form-field"><label>Website / Showreel</label><input type="url" placeholder="https://"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Based In</label><input type="text" placeholder="Exeter, Falmouth, Bristol…"/></div>
+          <div class="form-field">
+            <label>Experience Level</label>
+            <div style="padding:18px 0 12px">
+              <div class="exp-labels"><span>Emerging</span><span>Some Credits</span><span>Professional</span></div>
+              <input type="range" min="1" max="5" value="2"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Background</div>
+        <div class="form-row full"><div class="form-field"><label>Tell us about your filmmaking background</label><textarea style="min-height:120px" placeholder="A few sentences about your experience and what draws you to this production."></textarea></div></div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn primary" onclick="goToStep('jp', 2)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="jp-step-2" class="form-step-panel">
+      <div class="form-section">
+        <div class="form-section-title">Roles — Pre-Production</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Director<span class="check-item-sub">Creative vision</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Producer<span class="check-item-sub">Logistics</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Screenwriter<span class="check-item-sub">Script development</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Casting Director<span class="check-item-sub">Auditioning</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Production Designer<span class="check-item-sub">Visual style</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Location Scout<span class="check-item-sub">Finding locations</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Storyboard Artist<span class="check-item-sub">Shot planning</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">1st AD<span class="check-item-sub">Scheduling</span></span></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Roles — Principal Photography</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">DP / Cinematographer<span class="check-item-sub">Camera &amp; lighting</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Camera Operator<span class="check-item-sub">On set</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">1st AC<span class="check-item-sub">Focus puller</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">2nd AC<span class="check-item-sub">Clapper loader</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Gaffer<span class="check-item-sub">Chief lighting</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Key Grip<span class="check-item-sub">Camera support</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Sound Recordist<span class="check-item-sub">On-set audio</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Script Supervisor<span class="check-item-sub">Continuity</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Art Director<span class="check-item-sub">Visual execution</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Set Decorator / Props<span class="check-item-sub">Dressing</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Costume / Wardrobe<span class="check-item-sub">Clothing</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Hair &amp; Makeup<span class="check-item-sub">Appearance</span></span></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Roles — Post-Production</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Editor<span class="check-item-sub">Final cut</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Colorist<span class="check-item-sub">Grading</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">VFX / Compositor<span class="check-item-sub">Visual effects</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Sound Designer<span class="check-item-sub">Sound world</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Foley Artist<span class="check-item-sub">Sound effects</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Music Composer<span class="check-item-sub">Original score</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Mixer<span class="check-item-sub">Audio mix</span></span></label>
+          <label class="check-item"><input type="checkbox"/><span class="check-item-text">Post Producer<span class="check-item-sub">Delivery</span></span></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Equipment</div>
+        <div class="form-row">
+          <div class="form-field"><label>Can you supply any equipment?</label><select id="jp-has-equipment" onchange="toggleEquip('jp')"><option value="no">No — I'm bringing myself</option><option value="yes">Yes — I have kit</option></select></div>
+        </div>
+        <div id="jp-equip-detail" style="display:none;margin-top:20px">
+          <p style="font-size:12px;color:var(--mid);margin-bottom:16px;letter-spacing:0.04em">Check what you have and add details — make, model, anything useful. Or skip straight to the free-text box below.</p>
+
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Camera Body</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Sony FX3, Sony A7 III — include any key specs"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lenses</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Sigma 35mm f/1.4, 50mm f/1.8, anamorphic adapter"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Tripod / Fluid Head</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Manfrotto 504X with 645 legs"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Gimbal / Stabiliser</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. DJI Ronin RS3 Pro"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Shoulder Rig</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Make and any accessories included"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lighting Kit</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. 2× Aputure 120D, Aperture P300C, plus diffusion / stands"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Reflectors / Diffusers</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Sizes, types"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Shotgun Mic &amp; Boom</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Rode NTG5 with K-Tek boom pole and Rycote blimp"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Audio Recorder</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Zoom F6, Sound Devices MixPre-3"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lavalier Mics</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. 2× DPA 4060, wired or wireless, transmitter brand"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Grip Kit</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Gaffer tape, clamps, C-stands, sandbags — list what you have"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Editing Suite / Laptop</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. MacBook Pro M3, Windows workstation, software installed"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">External Hard Drives</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Capacity and how many"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Clapperboard / On-Set</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Clapperboard, walkie talkies, first aid kit — note what you have"></textarea></div></div>
+
+          <div class="equip-freetext">
+            <span class="equip-freetext-label">Or, if you prefer — just tell us what you have</span>
+            <textarea placeholder="Feel free to just free-type your kit here. Make, model, condition, anything you think is useful to know. No need to use the checkboxes above if this is easier."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('jp', 1)">← Back</button>
+        <button class="btn primary" onclick="goToStep('jp', 3)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="jp-step-3" class="form-step-panel">
+      <div class="form-section">
+        <div class="form-section-title">Commitment &amp; Terms</div>
+        <div class="tc-box">
+          <strong style="font-family:var(--sans);font-size:10px;letter-spacing:0.12em;text-transform:uppercase">Akether Production Application Agreement</strong><br/><br/>
+          By applying, you agree that:<br/><br/>
+          1. <strong>Commitment.</strong> If selected and you confirm availability, we ask that you honour your commitment to pre-production sessions and the shoot day.<br/><br/>
+          2. <strong>Credit.</strong> You will receive a credit for the role you perform on the day, as agreed prior to the shoot.<br/><br/>
+          3. <strong>Showreel.</strong> You may use the completed work on your own showreel and portfolio. If a festival run is considered, we'll communicate any restrictions clearly in advance.<br/><br/>
+          4. <strong>Respect.</strong> Akether is a space for openness and mutual respect. We ask for generosity, patience, and care for everyone involved.<br/><br/>
+          5. <strong>Data.</strong> Your contact details will be stored securely and used only in connection with Akether productions.
+        </div>
+        <label class="tc-agree"><input type="checkbox" id="jp-tc"/><span>I have read and agree to the Akether Production Application Agreement *</span></label>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('jp', 2)">← Back</button>
+        <button class="btn primary" onclick="submitForm('jp')">Submit Application</button>
+      </div>
+    </div>
+    <div class="success-panel" id="jp-success">
+      <h3>Application sent.</h3>
+      <p>We'll be in touch once the crew is being assembled. Thank you for putting yourself forward.</p>
+      <div style="margin-top:32px;display:flex;gap:12px;justify-content:center">
+        <button class="btn" onclick="showView('productions')">All Productions</button>
+        <button class="btn ghost" onclick="showView('home')">Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JOIN THE CREW POOL ═══ -->
+<div id="crew-pool" class="view">
+  <div class="form-page">
+    <div class="form-header">
+      <span class="back-link" onclick="showView('home')">← Back</span>
+      <h2>Join the Crew Pool</h2>
+      <p>Sign up to be contacted when the next Akether production is looking for crew.</p>
+    </div>
+    <div class="form-progress">
+      <div class="form-progress-step active" id="cp-prog-1"><span class="step-num-badge">1</span>Your Details</div>
+      <div class="form-progress-step" id="cp-prog-2"><span class="step-num-badge">2</span>Roles &amp; Equipment</div>
+      <div class="form-progress-step" id="cp-prog-3"><span class="step-num-badge">3</span>Terms &amp; Submit</div>
+    </div>
+
+    <div id="cp-step-1" class="form-step-panel active">
+      <div class="notice">Signing up to the crew pool means you'll be contacted when a production is assembling its crew. It doesn't guarantee a place — we aim to build a balanced team for each film.</div>
+      <div class="form-section">
+        <div class="form-section-title">Your Details</div>
+        <div class="form-row">
+          <div class="form-field"><label>First Name *</label><input type="text" placeholder="Sam"/></div>
+          <div class="form-field"><label>Last Name *</label><input type="text" placeholder="Smith"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Email *</label><input type="email" placeholder="sam@example.com"/></div>
+          <div class="form-field"><label>Phone</label><input type="tel" placeholder="+44 7700 000000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Instagram Handle</label><input type="text" placeholder="@"/></div>
+          <div class="form-field"><label>Website / Showreel</label><input type="url" placeholder="https://"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Based In</label><input type="text" placeholder="Exeter, Falmouth, Bristol…"/></div>
+          <div class="form-field">
+            <label>Primary Role</label>
+            <select>
+              <option value="">Select your primary role…</option>
+              <optgroup label="Pre-Production">
+                <option>Director</option>
+                <option>Producer</option>
+                <option>Screenwriter</option>
+                <option>Casting Director</option>
+                <option>Production Designer</option>
+                <option>Location Scout</option>
+                <option>Storyboard Artist</option>
+                <option>1st AD</option>
+              </optgroup>
+              <optgroup label="Principal Photography">
+                <option>DP / Cinematographer</option>
+                <option>Camera Operator</option>
+                <option>1st AC</option>
+                <option>2nd AC</option>
+                <option>Gaffer</option>
+                <option>Key Grip</option>
+                <option>Sound Recordist</option>
+                <option>Script Supervisor</option>
+                <option>Art Director</option>
+                <option>Set Decorator / Props</option>
+                <option>Costume / Wardrobe</option>
+                <option>Hair &amp; Makeup</option>
+              </optgroup>
+              <optgroup label="Post-Production">
+                <option>Editor</option>
+                <option>Colorist</option>
+                <option>VFX / Compositor</option>
+                <option>Sound Designer</option>
+                <option>Foley Artist</option>
+                <option>Music Composer</option>
+                <option>Mixer</option>
+                <option>Post Producer</option>
+                <option>ADR Supervisor</option>
+                <option>Music Supervisor</option>
+                <option>Dialogue Editor</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Your experience in this role</label>
+            <div style="padding:18px 0 12px">
+              <div class="exp-labels"><span>Emerging</span><span>Some Credits</span><span>Professional</span></div>
+              <input type="range" min="1" max="5" value="2"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn primary" onclick="goToStep('cp', 2)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="cp-step-2" class="form-step-panel">
+      <div class="notice">Please tell us what other roles you're willing to take on in the future. Tick each one that applies and set your experience level for it.</div>
+      <div class="form-section">
+        <div class="form-section-title">Roles — Pre-Production</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Director<span class="check-item-sub">Creative vision</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Producer<span class="check-item-sub">Logistics</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Screenwriter<span class="check-item-sub">Script development</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Casting Director<span class="check-item-sub">Auditioning</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Production Designer<span class="check-item-sub">Visual style</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Location Scout<span class="check-item-sub">Finding locations</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Storyboard Artist<span class="check-item-sub">Shot planning</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">1st AD<span class="check-item-sub">Scheduling</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Roles — Principal Photography</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">DP / Cinematographer<span class="check-item-sub">Camera &amp; lighting</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Camera Operator<span class="check-item-sub">On set</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">1st AC<span class="check-item-sub">Focus puller</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">2nd AC<span class="check-item-sub">Clapper loader</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Gaffer<span class="check-item-sub">Chief lighting</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Key Grip<span class="check-item-sub">Camera support</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Sound Recordist<span class="check-item-sub">On-set audio</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Script Supervisor<span class="check-item-sub">Continuity</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Art Director<span class="check-item-sub">Visual execution</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Set Decorator / Props<span class="check-item-sub">Dressing</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Costume / Wardrobe<span class="check-item-sub">Clothing</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Hair &amp; Makeup<span class="check-item-sub">Appearance</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Roles — Post-Production</div>
+        <div class="checkbox-grid three">
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Editor<span class="check-item-sub">Final cut</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Colorist<span class="check-item-sub">Grading</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">VFX / Compositor<span class="check-item-sub">Visual effects</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Sound Designer<span class="check-item-sub">Sound world</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Foley Artist<span class="check-item-sub">Sound effects</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Music Composer<span class="check-item-sub">Original score</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Mixer<span class="check-item-sub">Audio mix</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Post Producer<span class="check-item-sub">Delivery</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">ADR Supervisor<span class="check-item-sub">Re-recorded dialogue</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Music Supervisor<span class="check-item-sub">Licensing</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+          <label class="check-item"><input type="checkbox" onchange="toggleRoleSkill(this)"/><span class="check-item-text">Dialogue Editor<span class="check-item-sub">Cleaning dialogue</span></span><div class="role-skill-row"><span class="role-skill-label">Experience</span><select class="role-skill-select" onclick="event.stopPropagation()"><option>Emerging</option><option>Some Credits</option><option>Professional</option></select></div></label>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Equipment</div>
+        <div class="form-row">
+          <div class="form-field"><label>Can you supply any equipment?</label><select id="cp-has-equipment" onchange="toggleEquip('cp')"><option value="no">No — I'm bringing myself</option><option value="yes">Yes — I have kit</option></select></div>
+        </div>
+        <div id="cp-equip-detail" style="display:none;margin-top:20px">
+          <p style="font-size:12px;color:var(--mid);margin-bottom:16px;letter-spacing:0.04em">Check what you have and add details — make, model, anything useful. Or skip straight to the free-text box below.</p>
+
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Camera Body</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Sony FX3, Sony A7 III — include any key specs"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lenses</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Sigma 35mm f/1.4, 50mm f/1.8, anamorphic adapter"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Tripod / Fluid Head</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Manfrotto 504X with 645 legs"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Gimbal / Stabiliser</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. DJI Ronin RS3 Pro"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Shoulder Rig</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Make and any accessories included"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lighting Kit</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. 2× Aputure 120D, Aperture P300C, plus diffusion / stands"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Reflectors / Diffusers</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Sizes, types"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Shotgun Mic &amp; Boom</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Rode NTG5 with K-Tek boom pole and Rycote blimp"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Audio Recorder</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. Zoom F6, Sound Devices MixPre-3"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Lavalier Mics</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. 2× DPA 4060, wired or wireless, transmitter brand"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Grip Kit</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Gaffer tape, clamps, C-stands, sandbags — list what you have"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Editing Suite / Laptop</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="e.g. MacBook Pro M3, Windows workstation, software installed"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">External Hard Drives</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Capacity and how many"></textarea></div></div>
+          <div class="equip-item"><div class="equip-item-header"><input type="checkbox" onchange="toggleEquipItem(this)"/><span class="equip-item-label">Clapperboard / On-Set</span><span class="equip-item-toggle">+ Add detail</span></div><div class="equip-item-detail"><textarea placeholder="Clapperboard, walkie talkies, first aid kit — note what you have"></textarea></div></div>
+
+          <div class="equip-freetext">
+            <span class="equip-freetext-label">Or, if you prefer — just tell us what you have</span>
+            <textarea placeholder="Feel free to just free-type your kit here. Make, model, condition, anything you think is useful to know. No need to use the checkboxes above if this is easier."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('cp', 1)">← Back</button>
+        <button class="btn primary" onclick="goToStep('cp', 3)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="cp-step-3" class="form-step-panel">
+      <div class="form-section">
+        <div class="form-section-title">Commitment &amp; Terms</div>
+        <div class="tc-box">
+          <strong style="font-family:var(--sans);font-size:10px;letter-spacing:0.12em;text-transform:uppercase">Akether Crew Pool Agreement</strong><br/><br/>
+          By joining the crew pool, you agree that:<br/><br/>
+          1. <strong>Commitment.</strong> If selected and you confirm availability, we ask that you honour that commitment. Film production depends on everyone showing up.<br/><br/>
+          2. <strong>Credit.</strong> You will receive a credit for the role you perform on the day, as agreed prior to the shoot.<br/><br/>
+          3. <strong>Showreel.</strong> You may use the completed work on your own showreel and portfolio. If a festival run is considered, we'll communicate any restrictions clearly in advance.<br/><br/>
+          4. <strong>Respect.</strong> Akether is a space for openness and mutual respect. We ask for generosity, patience, and care for everyone involved.<br/><br/>
+          5. <strong>Data.</strong> Your contact details will be stored securely and used only in connection with Akether productions.
+        </div>
+        <label class="tc-agree"><input type="checkbox" id="cp-tc"/><span>I have read and agree to the Akether Crew Pool Agreement *</span></label>
+      </div>
+      <div class="form-nav-row">
+        <button class="btn ghost" onclick="goToStep('cp', 2)">← Back</button>
+        <button class="btn primary" onclick="submitForm('cp')">Join the Crew Pool</button>
+      </div>
+    </div>
+    <div class="success-panel" id="cp-success">
+      <h3>You're in the pool.</h3>
+      <p>We'll be in touch when the next production is assembling its crew. Thank you.</p>
+      <div style="margin-top:32px"><button class="btn" onclick="showView('home')">Back to Home</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="admin" class="view">
+  <div class="page-wrap">
+    <div id="admin-login-wrap" class="admin-login-wrap">
+      <div class="admin-login-box">
+        <h3>Admin Access</h3>
+        <div style="margin-bottom:24px"><label>Password</label><input type="password" id="admin-password" placeholder="Enter password"/></div>
+        <button class="btn primary" onclick="adminLogin()">Enter</button>
+        <p id="admin-error" style="display:none;color:var(--mid);font-size:12px;margin-top:14px;font-family:var(--serif);font-style:italic">Incorrect password.</p>
+      </div>
+    </div>
+    <div id="admin-dashboard" style="display:none">
+      <div class="admin-layout">
+        <div class="admin-sidebar">
+          <div class="admin-sidebar-logo"><div>Akether</div><div>Admin</div></div>
+          <a class="admin-nav-link active" onclick="showAdminSection('submissions', this)">Submissions</a>
+          <a class="admin-nav-link" onclick="showAdminSection('productions-mgr', this)">Productions</a>
+          <a class="admin-nav-link" onclick="showAdminSection('crew-list', this)">Crew Pool</a>
+          <a class="admin-nav-link" onclick="showAdminSection('applications', this)">Applications</a>
+          <a class="admin-nav-link" onclick="showAdminSection('equipment', this)">Equipment Pool</a>
+          <a class="admin-nav-link" onclick="showAdminSection('site-copy', this)">Site Copy</a>
+          <div style="padding:28px;margin-top:24px;border-top:1px solid var(--border)"><button class="btn-sm ghost" onclick="adminLogout()">Log Out</button></div>
+        </div>
+        <div class="admin-main">
+
+          <div id="admin-submissions" class="admin-section active">
+            <h3>Script Submissions</h3>
+            <div class="notice info">Prototype: submissions would be stored in a database and listed here.</div>
+            <div class="admin-tabs">
+              <div class="admin-tab active" onclick="switchAdminTab(this, 'subs-all')">All (3)</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'subs-shortlisted')">Shortlisted</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'subs-selected')">Selected</div>
+            </div>
+            <div id="subs-all" class="admin-tab-panel active">
+              <div class="submission-card"><div><h4>The Last Ferry</h4><div class="submission-meta">Eliza Thorn · Micro Short · ~2 min · Plymouth · 12 Feb 2025</div><div style="font-family:var(--serif);font-style:italic;color:#666;font-size:14px">A woman waits for the last ferry. It never comes.</div></div><div class="card-actions"><button class="btn-sm">Download</button><button class="btn-sm ghost">Shortlist</button><button class="btn-sm ghost">Select</button></div></div>
+              <div class="submission-card"><div><h4>Salt</h4><div class="submission-meta">Marcus Webb · Scene · ~3 min · Bristol · 3 Mar 2025</div><div style="font-family:var(--serif);font-style:italic;color:#666;font-size:14px">Two estranged brothers share a meal on the Cornish coast.</div></div><div class="card-actions"><button class="btn-sm">Download</button><button class="btn-sm ghost">Shortlist</button><button class="btn-sm ghost">Select</button></div></div>
+              <div class="submission-card"><div><h4>Fenland</h4><div class="submission-meta">Ruth Hadley · Creative Brief · ~4 min · Exeter · 18 Mar 2025</div><div style="font-family:var(--serif);font-style:italic;color:#666;font-size:14px">A visual exploration of the Somerset Levels in winter.</div></div><div class="card-actions"><button class="btn-sm">Download</button><button class="btn-sm ghost">Shortlist</button><button class="btn-sm ghost">Select</button></div></div>
+            </div>
+            <div id="subs-shortlisted" class="admin-tab-panel"><div class="notice">No shortlisted submissions yet.</div></div>
+            <div id="subs-selected" class="admin-tab-panel"><div class="notice">No submission selected yet.</div></div>
+          </div>
+
+          <div id="admin-productions-mgr" class="admin-section">
+            <h3>Productions</h3>
+            <div class="notice info">Edit production details for each quarter. Published details appear on the Productions page.</div>
+            <div class="admin-tabs">
+              <div class="admin-tab active" onclick="switchAdminTab(this, 'prod-q2')">Q2 2025</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'prod-q3')">Q3 2025</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'prod-q4')">Q4 2025</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'prod-q1')">Q1 2026</div>
+            </div>
+            <div id="prod-q2" class="admin-tab-panel active">
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Film Title</label><input type="text" value="Salt"/></div></div>
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Writer</label><input type="text" value="Marcus Webb"/></div></div>
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Logline</label><textarea>Two estranged brothers share a meal on the Cornish coast. Something is being said without words.</textarea></div></div>
+              <div class="form-row three" style="margin-bottom:20px">
+                <div class="form-field"><label>Pre-Production 1</label><input type="date" value="2025-06-14"/></div>
+                <div class="form-field"><label>Pre-Production 2</label><input type="date" value="2025-06-28"/></div>
+                <div class="form-field"><label>Shoot Date</label><input type="date" value="2025-07-05"/></div>
+              </div>
+              <div class="form-row" style="margin-bottom:20px">
+                <div class="form-field"><label>Format</label><select><option selected>Scene</option><option>Micro Short</option><option>Short</option></select></div>
+                <div class="form-field"><label>Area</label><input type="text" value="Bristol / Cornwall"/></div>
+              </div>
+              <button class="btn primary" onclick="alert('Saved (prototype).')">Save &amp; Publish</button>
+            </div>
+            <div id="prod-q3" class="admin-tab-panel">
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Film Title</label><input type="text" value="The Last Ferry"/></div></div>
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Logline</label><textarea>A woman waits for the last ferry. It never comes.</textarea></div></div>
+              <div class="form-row three" style="margin-bottom:20px">
+                <div class="form-field"><label>Pre-Production 1</label><input type="date"/></div>
+                <div class="form-field"><label>Pre-Production 2</label><input type="date"/></div>
+                <div class="form-field"><label>Shoot Date</label><input type="date"/></div>
+              </div>
+              <button class="btn primary" onclick="alert('Saved (prototype).')">Save &amp; Publish</button>
+            </div>
+            <div id="prod-q4" class="admin-tab-panel">
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Film Title</label><input type="text" value="Fenland"/></div></div>
+              <div class="form-row full" style="margin-bottom:20px"><div class="form-field"><label>Logline</label><textarea>A visual exploration of the Somerset Levels in winter. Stillness as landscape.</textarea></div></div>
+              <div class="form-row three" style="margin-bottom:20px">
+                <div class="form-field"><label>Pre-Production 1</label><input type="date"/></div>
+                <div class="form-field"><label>Pre-Production 2</label><input type="date"/></div>
+                <div class="form-field"><label>Shoot Date</label><input type="date"/></div>
+              </div>
+              <button class="btn primary" onclick="alert('Saved (prototype).')">Save &amp; Publish</button>
+            </div>
+            <div id="prod-q1" class="admin-tab-panel"><div class="notice">Q1 2026 has not been assigned a production yet.</div></div>
+          </div>
+
+          <div id="admin-crew-list" class="admin-section">
+            <h3>Crew Pool</h3>
+            <div class="notice info">All crew signed up to be contacted for future productions.</div>
+            <div class="submission-card"><div><h4>Tom Ashford</h4><div class="submission-meta">Exeter · 5 years · Joined 10 Jan 2025</div><div style="margin-top:8px"><span class="crew-tag">DP / Cinematographer</span><span class="crew-tag">Camera Operator</span><span class="crew-tag">Camera Body</span><span class="crew-tag">Gimbal</span></div></div><div class="card-actions"><button class="btn-sm">Contact</button></div></div>
+            <div class="submission-card"><div><h4>Priya Nair</h4><div class="submission-meta">Bristol · 3 years · Joined 22 Feb 2025</div><div style="margin-top:8px"><span class="crew-tag">Sound Recordist</span><span class="crew-tag">Zoom H6</span><span class="crew-tag">Shotgun Mic</span></div></div><div class="card-actions"><button class="btn-sm">Contact</button></div></div>
+          </div>
+
+          <div id="admin-applications" class="admin-section">
+            <h3>Production Applications</h3>
+            <div class="notice info">Applications from crew who have applied to a specific production.</div>
+            <div class="admin-tabs">
+              <div class="admin-tab active" onclick="switchAdminTab(this, 'apps-salt')">Salt (2)</div>
+              <div class="admin-tab" onclick="switchAdminTab(this, 'apps-ferry')">The Last Ferry (0)</div>
+            </div>
+            <div id="apps-salt" class="admin-tab-panel active">
+              <div class="submission-card"><div><h4>James Pearce</h4><div class="submission-meta">Plymouth · Applied for: DP / Cinematographer · 4 Mar 2025</div><div style="font-size:13px;color:#555;margin-top:6px">Sony FX3 and Sigma Art primes. 7 years freelance.</div></div><div class="card-actions"><button class="btn-sm">Accept</button><button class="btn-sm ghost">Decline</button></div></div>
+              <div class="submission-card"><div><h4>Alicia Morrow</h4><div class="submission-meta">Cornwall · Applied for: Sound Recordist · 6 Mar 2025</div><div style="font-size:13px;color:#555;margin-top:6px">Zoom F6, Rode NTG5, DPA lavs. Experienced on shorts and docs.</div></div><div class="card-actions"><button class="btn-sm">Accept</button><button class="btn-sm ghost">Decline</button></div></div>
+            </div>
+            <div id="apps-ferry" class="admin-tab-panel"><div class="notice">No applications yet for The Last Ferry.</div></div>
+          </div>
+
+          <div id="admin-equipment" class="admin-section">
+            <h3>Equipment Pool</h3>
+            <div class="notice info">Equipment offered by crew across productions — reusable each shoot.</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)">
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Camera & Lenses</div><div style="font-size:13px;line-height:1.8">Sony A7 III<br/>35mm f/1.8<br/>50mm f/1.4<br/>85mm f/1.8</div></div>
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Audio</div><div style="font-size:13px;line-height:1.8">Zoom H6<br/>Rode NTG3<br/>Boom Pole<br/>2× Lavaliers</div></div>
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Support</div><div style="font-size:13px;line-height:1.8">Fluid Head Tripod<br/>Ronin Gimbal<br/>Shoulder Rig</div></div>
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Lighting</div><div style="font-size:13px;line-height:1.8">2× Aputure 120D<br/>Reflector set<br/>Light stands ×4</div></div>
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Post</div><div style="font-size:13px;line-height:1.8">MacBook Pro M2<br/>2TB SSD ×2<br/>DaVinci Resolve</div></div>
+              <div style="background:var(--white);padding:20px 24px"><div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">On-Set</div><div style="font-size:13px;line-height:1.8">Clapperboard<br/>Walkie Talkies ×4<br/>First Aid Kit</div></div>
+            </div>
+            <div style="margin-top:16px"><button class="btn-sm">Export List</button></div>
+          </div>
+
+          <div id="admin-site-copy" class="admin-section">
+            <h3>Site Copy</h3>
+            <div class="notice info">Edit key text shown on the homepage.</div>
+            <div class="form-row full" style="margin-bottom:24px"><div class="form-field"><label>Hero Tagline</label><input type="text" value="A film club for people who want to make films across the South West."/></div></div>
+            <div class="form-row full" style="margin-bottom:24px"><div class="form-field"><label>About Paragraph</label><textarea style="min-height:120px">Many of us, spread out across a wide geographic area, can feel isolated — with ideas of stories we want to shape and make into films. Making films takes teamwork. Akether is a simple way to get together and make collective work.</textarea></div></div>
+            <div class="form-row full" style="margin-bottom:24px"><div class="form-field"><label>Contact Email</label><input type="email" value="hello@akether.co.uk"/></div></div>
+            <button class="btn primary" onclick="alert('Saved (prototype).')">Save Changes</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  document.addEventListener('DOMContentLoaded', function() {
+  // VIEWS
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // PRODUCTION DATA
+  const productions = {
+    salt: { title:'Salt', logline:'Two estranged brothers share a meal on the Cornish coast. Something is being said without words.', description:"A short scene — two brothers, a table, the sea. Marcus Webb's script strips back family drama to a single shared meal. What's not said carries the weight. We're looking for a small, intimate crew who can work with available coastal light.", notes:'This production will likely shoot across a single day. Location to be confirmed — North Cornwall or the Somerset coast. Lean crew with emphasis on camera, sound, and art direction.', writer:'Marcus Webb', director:'TBC', producer:'TBC', dop:'TBC', image:'', format:'Scene', length:'~3 minutes', area:'Bristol / Cornwall', preprod:'14 June 2025', shoot:'5 July 2025', status:'Crew Open', roles:['Director','DP / Cinematographer','Camera Operator','Gaffer','Sound Recordist','Art Director','Costume / Wardrobe','Script Supervisor','Editor','Colorist'] },
+    ferry: { title:'The Last Ferry', logline:'A woman waits for the last ferry. It never comes.', description:"Eliza Thorn's micro short is a study in stillness and waiting. A single location, a single character, the sound of the sea. We're in early planning — crew will be assembled once dates are confirmed.", notes:'Planned for Q3 2025. Plymouth area. Expected to complete in a single day with a small crew. Dates TBC.', writer:'Eliza Thorn', director:'TBC', producer:'TBC', dop:'TBC', image:'', format:'Micro Short', length:'~2 minutes', area:'Plymouth', preprod:'TBC', shoot:'TBC (Q3 2025)', status:'In Planning', roles:['DP / Cinematographer','Sound Recordist','Script Supervisor','Editor'] },
+    fenland: { title:'Fenland', logline:'A visual exploration of the Somerset Levels in winter. Stillness as landscape.', description:"Ruth Hadley's creative brief invites a visual approach to the Somerset Levels in their quietest season. No script per se — a starting point for the crew to interpret collectively. Still in development.", notes:'Q4 2025. Somerset Levels. This is a brief, not a script — the creative direction will emerge from the assembled team. Full creative latitude.', writer:'Ruth Hadley', director:'TBC', producer:'TBC', dop:'TBC', image:'', format:'Creative Brief', length:'~4 minutes', area:'Somerset Levels', preprod:'TBC', shoot:'TBC (Q4 2025)', status:'In Development', roles:['Director','DP / Cinematographer','Camera Operator','Sound Designer','Editor','Colorist'] }
+  };
+
+  function showProductionDetail(key) {
+    const p = productions[key];
+    if (!p) return;
+    document.getElementById('pd-title').textContent = p.title;
+    document.getElementById('pd-logline').textContent = p.logline;
+    document.getElementById('pd-description').textContent = p.description;
+    document.getElementById('pd-notes').textContent = p.notes;
+    document.getElementById('pd-writer').textContent = p.writer;
+    document.getElementById('pd-director').textContent = p.director || 'TBC';
+    document.getElementById('pd-producer').textContent = p.producer || 'TBC';
+    document.getElementById('pd-dop').textContent = p.dop || 'TBC';
+    document.getElementById('pd-format').textContent = p.format;
+    document.getElementById('pd-length').textContent = p.length;
+    document.getElementById('pd-area').textContent = p.area;
+    document.getElementById('pd-preprod').textContent = p.preprod;
+    document.getElementById('pd-shoot').textContent = p.shoot;
+    document.getElementById('pd-status').textContent = p.status;
+    document.getElementById('pd-cta-title').textContent = p.title;
+    document.getElementById('join-prod-sub').innerHTML = 'Apply to crew on <em>' + p.title + '</em>.';
+    document.getElementById('pd-roles').innerHTML = p.roles.map(r => '<span class="role-tag">' + r + '</span>').join('');
+    const banner = document.getElementById('pd-visual-banner');
+    if (p.image) {
+      banner.innerHTML = '<img src="' + p.image + '" alt="' + p.title + '"/>';
+    } else {
+      banner.innerHTML = '<span class="prod-visual-placeholder">Visual coming soon</span>';
+    }
+    showView('production-detail');
+  }
+
+  // MULTI-STEP FORMS
+  function goToStep(prefix, step) {
+    const max = 3;
+    for (let i = 1; i <= max; i++) {
+      const panel = document.getElementById(prefix + '-step-' + i);
+      const prog = document.getElementById(prefix + '-prog-' + i);
+      if (panel) panel.classList.toggle('active', i === step);
+      if (prog) { prog.classList.toggle('active', i === step); prog.classList.toggle('done', i < step); }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function submitForm(prefix) {
+    const tc = document.getElementById(prefix + '-tc');
+    if (tc && !tc.checked) { alert('Please agree to the terms before submitting.'); return; }
+    for (let i = 1; i <= 3; i++) {
+      const p = document.getElementById(prefix + '-step-' + i);
+      if (p) p.style.display = 'none';
+    }
+    const prog = document.querySelector('#' + (prefix === 'sub' ? 'submit' : prefix === 'jp' ? 'join-production' : 'crew-pool') + ' .form-progress');
+    if (prog) prog.style.display = 'none';
+    const s = document.getElementById(prefix + '-success');
+    if (s) { s.style.display = 'block'; window.scrollTo(0, 0); }
+  }
+
+  // EQUIPMENT ITEM TOGGLE
+  function toggleEquipItem(checkbox) {
+    const item = checkbox.closest('.equip-item');
+    const detail = item.querySelector('.equip-item-detail');
+    const toggle = item.querySelector('.equip-item-toggle');
+    if (checkbox.checked) {
+      item.classList.add('checked');
+      detail.style.display = 'block';
+      toggle.textContent = '− Hide detail';
+    } else {
+      item.classList.remove('checked');
+      detail.style.display = 'none';
+      toggle.textContent = '+ Add detail';
+    }
+  }
+
+  // EQUIPMENT TOGGLES
+  function toggleEquip(prefix) {
+    const val = document.getElementById(prefix + '-has-equipment').value;
+    document.getElementById(prefix + '-equip-detail').style.display = val === 'yes' ? 'block' : 'none';
+  }
+
+  // ADMIN
+  const ADMIN_PASSWORD = 'akether2025';
+  function adminLogin() {
+    if (document.getElementById('admin-password').value === ADMIN_PASSWORD) {
+      document.getElementById('admin-login-wrap').style.display = 'none';
+      document.getElementById('admin-dashboard').style.display = 'block';
+    } else {
+      document.getElementById('admin-error').style.display = 'block';
+    }
+  }
+  document.getElementById('admin-password').addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+  function adminLogout() {
+    document.getElementById('admin-login-wrap').style.display = 'flex';
+    document.getElementById('admin-dashboard').style.display = 'none';
+    document.getElementById('admin-password').value = '';
+  }
+  function showAdminSection(id, el) {
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('admin-' + id).classList.add('active');
+    document.querySelectorAll('.admin-nav-link').forEach(a => a.classList.remove('active'));
+    if (el) { el.classList.add('active'); } }
+  function switchAdminTab(el, panelId) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const section = el.closest('.admin-section') || document;
+    section.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.add('active');
+  }
+
+  // Make functions global so inline onclick handlers can reach them
+  function toggleRoleSkill(checkbox) {
+    checkbox.closest('.check-item').classList.toggle('role-selected', checkbox.checked);
+  }
+
+  function selectFormat(card) {
+    document.querySelectorAll('.sub-format-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    // Mirror selection into the format dropdown on step 2 if it exists
+    const fmt = card.dataset.format;
+    const sel = document.querySelector('#sub-step-2 select');
+    if (sel && fmt) {
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].text === fmt) { sel.selectedIndex = i; break; }
+      }
+    }
+  }
+
+  window.showView = showView;
+  window.showProductionDetail = showProductionDetail;
+  window.goToStep = goToStep;
+  window.submitForm = submitForm;
+  window.toggleEquip = toggleEquip;
+  window.toggleEquipItem = toggleEquipItem;
+  window.toggleRoleSkill = toggleRoleSkill;
+  window.selectFormat = selectFormat;
+  window.adminLogin = adminLogin;
+  window.adminLogout = adminLogout;
+  window.showAdminSection = showAdminSection;
+  window.switchAdminTab = switchAdminTab;
+
+  }); // end DOMContentLoaded
+</script>
+</body>
+</html>
